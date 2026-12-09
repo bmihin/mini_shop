@@ -1,0 +1,31 @@
+# Solid Queue worker: runs Active Job (order confirmations).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: worker
+  namespace: minishop
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: worker }
+  template:
+    metadata:
+      labels: { app: worker }
+    spec:
+      containers:
+        - name: worker
+          image: minishop-backend:dev
+          imagePullPolicy: IfNotPresent
+          command: ["./bin/jobs"]
+          envFrom:
+            - configMapRef: { name: minishop-config }
+          env:
+            - name: SECRET_KEY_BASE
+              valueFrom:
+                secretKeyRef: { name: minishop-secrets, key: SECRET_KEY_BASE }
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef: { name: minishop-secrets, key: DB_PASSWORD }
+          resources:
+            requests: { cpu: 50m, memory: 192Mi }
+            limits: { memory: 512Mi }

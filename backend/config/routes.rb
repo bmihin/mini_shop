@@ -1,6 +1,8 @@
 Rails.application.routes.draw do
   get "up" => "rails/health#show", as: :rails_health_check
 
+  get "metrics" => "metrics#show"
+
   scope :health, controller: :health do
     get :live
     get :ready

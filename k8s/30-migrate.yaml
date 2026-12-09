@@ -1,0 +1,26 @@
+# Prepares the schema and loads demo data. deploy.sh deletes and re-applies it on every deploy.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: migrate
+  namespace: minishop
+spec:
+  backoffLimit: 6
+  ttlSecondsAfterFinished: 3600
+  template:
+    spec:
+      restartPolicy: OnFailure
+      containers:
+        - name: migrate
+          image: minishop-backend:dev
+          imagePullPolicy: IfNotPresent
+          command: ["./bin/rails", "db:prepare", "db:seed"]
+          envFrom:
+            - configMapRef: { name: minishop-config }
+          env:
+            - name: SECRET_KEY_BASE
+              valueFrom:
+                secretKeyRef: { name: minishop-secrets, key: SECRET_KEY_BASE }
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef: { name: minishop-secrets, key: DB_PASSWORD }

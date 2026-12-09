@@ -1,0 +1,16 @@
+# Non-secret settings. Secrets (SECRET_KEY_BASE, DB password) live in the `minishop-secrets` Secret,
+# created by k8s/deploy.sh rather than committed.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: minishop-config
+  namespace: minishop
+data:
+  RAILS_ENV: production
+  RAILS_FORCE_SSL: "false" # plain HTTP inside the cluster; terminate TLS at your ingress
+  RAILS_LOG_LEVEL: info
+  DB_HOST: postgres
+  DB_USER: postgres
+  DB_NAME: minishop
+  BACKEND_URL: http://backend:3000
+  COOKIE_SECURE: "false" # the local kind cluster is served over plain HTTP

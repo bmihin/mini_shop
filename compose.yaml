@@ -1,0 +1,75 @@
+# Full stack: PostgreSQL, Rails API, Solid Queue worker and Next.js.
+#   docker compose up --build        then open http://localhost:3000
+# Demo data is loaded by the `seed` service (admin@example.com / customer@example.com, password123).
+#
+# The secret below is for local use only. Set SECRET_KEY_BASE in your shell for anything else.
+
+x-backend: &backend
+  build: ./backend
+  image: minishop-backend:dev
+  environment: &backend-env
+    RAILS_ENV: production
+    RAILS_FORCE_SSL: "false" # plain HTTP inside the Compose network
+    SECRET_KEY_BASE: ${SECRET_KEY_BASE:-local-compose-only-secret-key-base-0000000000000000000000000000000000000000}
+    DB_HOST: db
+    DB_USER: postgres
+    DB_PASSWORD: ${POSTGRES_PASSWORD:-minishop}
+    DB_NAME: minishop
+  depends_on:
+    db:
+      condition: service_healthy
+
+services:
+  db:
+    image: postgres:19
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-minishop}
+    ports:
+      - "127.0.0.1:${DB_PORT:-5433}:5432" # for running Rails/tests on the host; 5433 avoids clashing with a local server
+    volumes:
+      - minishop_pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  migrate:
+    <<: *backend
+    command: ["./bin/rails", "db:prepare", "db:seed"]
+    restart: "no"
+
+  backend:
+    <<: *backend
+    ports:
+      - "127.0.0.1:3001:3000"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:3000/health/ready"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+
+  worker:
+    <<: *backend
+    command: ["./bin/jobs"]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  frontend:
+    build: ./frontend
+    image: minishop-frontend:dev
+    environment:
+      BACKEND_URL: http://backend:3000
+      COOKIE_SECURE: "false" # plain HTTP locally; omit behind HTTPS
+    ports:
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      backend:
+        condition: service_healthy
+
+volumes:
+  minishop_pgdata:
