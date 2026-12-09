@@ -9,11 +9,11 @@ default: &default
 
 development:
   <<: *default
-  database: minishop_development
+  database: <%= ENV.fetch("DB_NAME", "minishop_development") %>
 
 test:
   <<: *default
-  database: minishop_test
+  database: <%= ENV.fetch("DB_NAME", "minishop_test") %>
 
 # Solid Queue shares the primary database (see db/migrate/*_create_solid_queue_tables.rb).
 production:
