@@ -14,7 +14,7 @@ permissions:
   contents: read
 
 env:
-  RUBY_VERSION: "4.0.7"
+  RUBY_VERSION: "4.0.10"
   NODE_VERSION: "24.24.0"
 
 jobs:

@@ -10,7 +10,7 @@ Demo accounts (seeded, password `password123`): `admin@example.com`, `customer@e
 
 ## Local development
 
-Requires Ruby 4.0.7 (rbenv), Node 24.24.0 in `.node/bin`, and a PostgreSQL 19 server (Compose below provides one).
+Requires Ruby 4.0.10 (rbenv), Node 24.24.0 in `.node/bin`, and a PostgreSQL 19 server (Compose below provides one).
 
 ```sh
 docker compose up -d db                        # PostgreSQL on 127.0.0.1:${DB_PORT:-5433}
