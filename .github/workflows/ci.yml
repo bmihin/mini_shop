@@ -150,8 +150,12 @@ jobs:
         if: failure()
         run: |
           kubectl -n minishop get pods -o wide
+          kubectl -n minishop get events --sort-by=.lastTimestamp | tail -n 40
           kubectl -n minishop describe pods | tail -n 120
-          kubectl -n minishop logs deployment/backend --tail=100 || true
+          for app in backend frontend worker; do
+            echo "=== logs: $app (all replicas) ==="
+            kubectl -n minishop logs -l app=$app --all-containers --prefix --tail=100 || true
+          done
           kubectl -n minishop logs job/migrate --tail=100 || true
 
   publish-images:
